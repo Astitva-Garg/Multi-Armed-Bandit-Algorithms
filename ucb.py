@@ -23,10 +23,15 @@ class UCBAgent(Agent):
     def give_pull(self):
         Q_values = self.reward_memory / self.count_memory
         ucb_values = np.array(Q_values + math.sqrt((2*math.log(self.time_step))/self.count_memory))
-        self.bandit.pull(np.argmax(ucb_values))
+        best_arm = np.argmax(ucb_values)
+        reward = self.bandit.pull(best_arm)
+        self.reinforce(reward, best_arm)
 
     def reinforce(self, reward, arm):
-        raise NotImplementedError
+        self.count_memory[arm] += 1
+        self.reward_memory[arm] += reward
+        self.time_step += 1
+        self.rewards.append(reward)
 
     def plot_arm_graph(self):
         raise NotImplementedError
