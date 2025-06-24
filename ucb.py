@@ -4,11 +4,15 @@ import matplotlib.pyplot as plt
 
 
 class UCBAgent(Agent):
-    # Add fields 
+    # Add fields
+    reward_memory : np.ndarray # A per arm value of how much reward was gathered
+    count_memory : np.ndarray # An array of the number of times an arm is pulled 
 
     def __init__(self, time_horizon, bandit:MultiArmedBandit,): 
-        # Add fields
         super().__init__(time_horizon, bandit)
+        self.reward_memory = np.zeros(len(bandit.arms))
+        self.count_memory = np.zeros(len(bandit.arms))
+        self.time_step = 0
 
     def give_pull(self):
         raise NotImplementedError 
