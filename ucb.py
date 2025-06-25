@@ -1,7 +1,8 @@
 import numpy as np
 from base import Agent, MultiArmedBandit
 import matplotlib.pyplot as plt
-import math
+import warnings
+warnings.filterwarnings("error")
 
 
 class UCBAgent(Agent):
@@ -21,11 +22,17 @@ class UCBAgent(Agent):
         
 
     def give_pull(self):
-        Q_values = self.reward_memory / self.count_memory
-        ucb_values = np.array(Q_values + math.sqrt((2*math.log(self.time_step))/self.count_memory))
-        best_arm = np.argmax(ucb_values)
-        reward = self.bandit.pull(best_arm)
-        self.reinforce(reward, best_arm)
+        try:    
+            Q_values = self.reward_memory / self.count_memory
+            ucb_values = np.array(Q_values + np.sqrt((2*np.log(self.time_step))/self.count_memory))
+            best_arm = np.argmax(ucb_values)
+            reward = self.bandit.pull(best_arm)
+            self.reinforce(reward, best_arm)
+        except RuntimeWarning:
+            best_arm = np.random.randint(0,len(self.bandit.arms))
+            reward = self.bandit.pull(best_arm)
+            self.reinforce(reward, best_arm)
+
 
     def reinforce(self, reward, arm):
         self.count_memory[arm] += 1
@@ -34,7 +41,30 @@ class UCBAgent(Agent):
         self.rewards.append(reward)
 
     def plot_arm_graph(self):
-        raise NotImplementedError
+        counts = self.count_memory
+        indices = np.arange(len(counts))
+
+        # Plot the data
+        plt.figure(figsize=(12, 6))
+        plt.bar(indices, counts, color='skyblue', edgecolor='black')
+
+        # Formatting
+        plt.title('Counts per Category', fontsize=16)
+        plt.xlabel('Arm', fontsize=14)
+        plt.ylabel('Pull Count', fontsize=14)
+        plt.grid(axis='y', linestyle='-')  # Add grid lines for the y-axis
+        plt.xticks(indices, [f'Category {i+1}' for i in indices], rotation=45, ha='right')
+        # plt.yticks(np.arange(0, max(counts) + 2, step=2))
+
+        # Annotate the bars with the count values
+        for i, count in enumerate(counts):
+            plt.text(i, count + 0.5, str(count), ha='center', va='bottom', fontsize=12, color='black')
+
+        # Tight layout to ensure there's no clipping of labels
+        plt.tight_layout()
+
+        # Show plot
+        plt.show()
 
 
 # Code to test
